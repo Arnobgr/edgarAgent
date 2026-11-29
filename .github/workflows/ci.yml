@@ -81,7 +81,7 @@ jobs:
 
   # Reports; never fails on a finding (ADR 0041). Nothing depends on this job,
   # so it cannot block `image` or a deploy — which is the point, because
-  # `frontend/.npmrc` holds versions back on purpose (`before=2026-07-23`) and
+  # `frontend/.npmrc` holds versions back on purpose (its `before=` date) and
   # a gate here could only be satisfied by disabling that stronger control.
   #
   # Neither tool takes a credential, so ADR 0037 is untouched.
