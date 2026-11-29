@@ -9,11 +9,13 @@ import { useEffect, useState } from "react";
 export type Route =
   | { name: "landing"; runId: string | null }
   | { name: "ask" }
+  | { name: "how" }
   | { name: "run"; jobId: string };
 
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#\/?/, "").split("/");
   if (path[0] === "ask") return { name: "ask" };
+  if (path[0] === "how-it-works") return { name: "how" };
   if (path[0] === "run" && path[1]) return { name: "run", jobId: path[1] };
   if (path[0] === "recorded" && path[1]) return { name: "landing", runId: path[1] };
   return { name: "landing", runId: null };

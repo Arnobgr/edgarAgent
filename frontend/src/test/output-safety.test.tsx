@@ -32,6 +32,17 @@ const SOURCES = Object.entries(
   .filter(([path]) => !/\.test\.tsx?$/.test(path) && !path.startsWith("../test/"))
   .map(([path, text]) => ({ path, text: text as string }));
 
+// The only external destinations the SPA may link to: the repository and the
+// operator's own pages, in the footer and on the how-it-works page. Each is a
+// literal in the source, never a value from a payload, so the property the
+// scan below protects — no answer can put a link on this page — still holds.
+// Adding a URL here is the design review the scan exists to force.
+const FIXED_EXTERNAL_LINKS = new Set([
+  "https://github.com/Arnobgr/edgarAgent",
+  "https://arno.sh",
+  "https://www.linkedin.com/in/arno-beauger/",
+]);
+
 // A scan that found no files would pass every assertion below silently.
 if (SOURCES.length === 0) throw new Error("the source glob matched nothing");
 
@@ -92,7 +103,19 @@ describe("output channel", () => {
     );
 
     expect(hrefs.length).toBeGreaterThan(0);
-    const external = hrefs.filter((href) => !href.value.startsWith("#"));
+    const external = hrefs.filter(
+      (href) => !href.value.startsWith("#") && !FIXED_EXTERNAL_LINKS.has(href.value),
+    );
     expect(external).toEqual([]);
+  });
+
+  it("carries each fixed external link only as a string literal", () => {
+    // The allowlist is exact strings, so it admits a literal and nothing
+    // built from one: `` href={`https://github.com/${x}`} `` is not in the set
+    // and fails the scan above.
+    const found = new Set(
+      SOURCES.flatMap((file) => [...file.text.matchAll(/href="(https:[^"]*)"/g)].map((m) => m[1])),
+    );
+    expect([...found].sort()).toEqual([...FIXED_EXTERNAL_LINKS].sort());
   });
 });

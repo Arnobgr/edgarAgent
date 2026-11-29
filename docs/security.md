@@ -428,6 +428,15 @@ day someone renders a source link from an accession, that scan fails**, which
 is the design review that would otherwise not happen — the fix is a constructed
 `sec.gov` path, never a URL taken from a payload.
 
+*Amended 2026-11-29.* The SPA now carries three external links: the
+repository, and the operator's site and profile, in the footer and on the
+how-it-works page. They passed that review rather than around it. Each is a
+string literal in the source, the scan allows exactly those three strings, and
+a second assertion fails if any other `https:` literal appears. So "every
+`href` starts with `#`" now reads "every `href` is a hash route or one of
+three fixed literals". The property the scan protects is unchanged: no answer,
+citation or payload can put a link on the page.
+
 *The browser.* `frontend/public/_headers` ships the four missing headers plus
 `Permissions-Policy`. Cloudflare Pages copies `public/` verbatim, so there is
 no dependency and no build step. Every origin in the CSP was read off the built
